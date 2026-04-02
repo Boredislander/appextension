@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Filler</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <span class="logo">⬡ App Filler</span>
+      </div>
+      <div class="header-right">
+        <button id="btn-edit" class="btn-icon" title="Edit resume data">✎</button>
+      </div>
+    </header>
+
+    <!-- MAIN VIEW -->
+    <div id="view-main">
+      <!-- TAB BAR -->
+      <nav class="tab-bar">
+        <button class="tab active" data-tab="contact">Contact</button>
+        <button class="tab" data-tab="experience">Experience</button>
+        <button class="tab" data-tab="education">Education</button>
+        <button class="tab" data-tab="skills">Skills</button>
+        <button class="tab" data-tab="summary">Summary</button>
+      </nav>
+
+      <!-- TAB CONTENT -->
+      <div class="tab-content" id="tab-contact">
+        <div id="contact-list"></div>
+      </div>
+
+      <div class="tab-content hidden" id="tab-experience">
+        <div class="toolbar">
+          <input type="text" id="search-exp" class="search-input" placeholder="Search positions…">
+          <button id="btn-expand-all" class="btn-sm">Expand All</button>
+        </div>
+        <div id="experience-list"></div>
+      </div>
+
+      <div class="tab-content hidden" id="tab-education">
+        <div id="education-list"></div>
+      </div>
+
+      <div class="tab-content hidden" id="tab-skills">
+        <div id="skills-section">
+          <div class="section-header">
+            <span class="section-title">Skills</span>
+            <button class="btn-copy-all" id="btn-copy-skills">Copy All</button>
+          </div>
+          <div id="skills-pills"></div>
+        </div>
+        <div id="certs-section">
+          <div class="section-header">
+            <span class="section-title">Certifications</span>
+          </div>
+          <div id="certs-list"></div>
+        </div>
+      </div>
+
+      <div class="tab-content hidden" id="tab-summary">
+        <div class="summary-card">
+          <div class="summary-actions">
+            <button class="btn-copy-all" id="btn-copy-summary">Copy Summary</button>
+          </div>
+          <p id="summary-text" class="summary-text"></p>
+        </div>
+      </div>
+
+      <!-- FOOTER ACTIONS -->
+      <footer class="footer">
+        <button id="btn-scan" class="btn-footer btn-secondary">Scan Fields</button>
+        <button id="btn-fill" class="btn-footer btn-primary">Fill This Page</button>
+      </footer>
+      <div id="status-bar" class="status-bar hidden"></div>
+    </div>
+
+    <!-- EDITOR VIEW -->
+    <div id="view-editor" class="hidden">
+      <div class="editor-header">
+        <button id="btn-back" class="btn-icon">← Back</button>
+        <span class="editor-title">Edit Resume</span>
+        <button id="btn-save" class="btn-primary btn-sm">Save</button>
+      </div>
+
+      <nav class="tab-bar">
+        <button class="tab active" data-etab="contact">Contact</button>
+        <button class="tab" data-etab="experience">Experience</button>
+        <button class="tab" data-etab="education">Education</button>
+        <button class="tab" data-etab="skills">Skills</button>
+        <button class="tab" data-etab="summary">Summary</button>
+      </nav>
+
+      <div class="editor-content" id="etab-contact">
+        <div id="editor-contact"></div>
+      </div>
+      <div class="editor-content hidden" id="etab-experience">
+        <button id="btn-add-exp" class="btn-add">+ Add Position</button>
+        <div id="editor-experience"></div>
+      </div>
+      <div class="editor-content hidden" id="etab-education">
+        <button id="btn-add-edu" class="btn-add">+ Add Education</button>
+        <div id="editor-education"></div>
+      </div>
+      <div class="editor-content hidden" id="etab-skills">
+        <div id="editor-skills"></div>
+      </div>
+      <div class="editor-content hidden" id="etab-summary">
+        <div id="editor-summary"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
