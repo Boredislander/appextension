@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#6366f1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>App Filler</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0f1a;--bg2:#131729;--bg3:#1a1f35;--border:#252d4a;
+  --indigo:#6366f1;--indigo-h:#818cf8;--indigo-d:#4f46e5;
+  --green:#22c55e;--green-d:#16a34a;--red:#ef4444;
+  --text:#e2e8f0;--text-muted:#94a3b8;--text-dim:#64748b;
+  --mono:'JetBrains Mono',monospace;--body:'Inter',sans-serif;
+  --radius:8px;--radius-lg:12px;
+}
+html,body{height:100%;overflow:hidden;}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:var(--body);font-size:15px;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;
+}
+#app{display:flex;flex-direction:column;height:100%;height:100dvh;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* install banner */
+#install-banner{
+  display:none;align-items:center;gap:10px;
+  padding:12px 16px;
+  background:var(--indigo);color:#fff;
+  font-family:var(--mono);font-size:12px;
+  flex-shrink:0;
+}
+#install-banner.visible{display:flex;}
+#install-banner span{flex:1;}
+#install-banner .btn-install{
+  padding:6px 14px;background:rgba(255,255,255,0.2);
+  border:1px solid rgba(255,255,255,0.4);border-radius:var(--radius);
+  color:#fff;font-family:var(--mono);font-size:12px;
+  cursor:pointer;white-space:nowrap;
+}
+#install-banner .btn-dismiss{
+  background:none;border:none;color:rgba(255,255,255,0.7);
+  font-size:18px;cursor:pointer;padding:0 4px;line-height:1;
+}
+
+/* header */
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.logo{font-family:var(--mono);font-weight:600;font-size:16px;color:var(--indigo-h);letter-spacing:-0.02em;}
+.btn-edit{
+  background:none;border:1px solid var(--border);border-radius:var(--radius);
+  color:var(--text-muted);font-size:16px;padding:6px 12px;cursor:pointer;
+  font-family:var(--mono);min-width:48px;min-height:48px;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .15s,color .15s;
+}
+.btn-edit:hover{border-color:var(--indigo);color:var(--text);}
+
+/* tab bar */
+.tab-bar{
+  display:flex;background:var(--bg2);border-bottom:1px solid var(--border);
+  flex-shrink:0;overflow-x:auto;scrollbar-width:none;
+}
+.tab-bar::-webkit-scrollbar{display:none}
+.tab{
+  flex:1;min-width:64px;padding:12px 8px;
+  background:none;border:none;border-bottom:2px solid transparent;
+  color:var(--text-dim);font-family:var(--mono);font-size:10px;
+  font-weight:500;text-transform:uppercase;letter-spacing:0.06em;
+  cursor:pointer;white-space:nowrap;transition:color .15s,border-color .15s;
+  min-height:48px;
+}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--indigo-h);border-bottom-color:var(--indigo);}
+
+/* views */
+#view-main,#view-editor{display:flex;flex-direction:column;flex:1;overflow:hidden;}
+.hidden{display:none!important;}
+
+/* tab content */
+.tab-content{flex:1;overflow-y:auto;padding:14px;}
+
+/* toolbar */
+.toolbar{display:flex;gap:10px;margin-bottom:14px;align-items:center;}
+.search-input{
+  flex:1;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text);font-family:var(--body);
+  font-size:14px;outline:none;transition:border-color .15s;min-height:48px;
+}
+.search-input:focus{border-color:var(--indigo);}
+.search-input::placeholder{color:var(--text-dim);}
+
+/* contact */
+.contact-row{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 14px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:var(--radius);
+  margin-bottom:8px;min-height:54px;
+}
+.contact-label{
+  font-family:var(--mono);font-size:10px;color:var(--text-dim);
+  text-transform:uppercase;letter-spacing:.05em;min-width:72px;flex-shrink:0;
+}
+.contact-value{flex:1;color:var(--text);font-size:13px;word-break:break-all;}
+.contact-value.empty{color:var(--text-dim);font-style:italic;}
+
+/* experience */
+.exp-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);margin-bottom:10px;overflow:hidden;
+}
+.exp-header{
+  display:flex;align-items:flex-start;padding:14px 16px;
+  cursor:pointer;gap:10px;transition:background .1s;min-height:48px;
+}
+.exp-header:hover,.exp-header:active{background:var(--bg3);}
+.exp-chevron{
+  font-size:11px;color:var(--text-dim);margin-top:3px;flex-shrink:0;
+  transition:transform .2s;font-family:var(--mono);
+}
+.exp-card.open .exp-chevron{transform:rotate(90deg);}
+.exp-meta{flex:1;min-width:0;}
+.exp-title{font-weight:600;font-size:14px;color:var(--text);margin-bottom:3px;}
+.exp-company{font-family:var(--mono);font-size:12px;color:var(--indigo-h);margin-bottom:2px;}
+.exp-dates{font-size:12px;color:var(--text-dim);}
+.exp-body{display:none;padding:0 16px 14px;}
+.exp-card.open .exp-body{display:block;}
+.bullets-hdr{display:flex;justify-content:flex-end;margin-bottom:8px;}
+.bullet-item{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:8px 10px;border-radius:var(--radius);cursor:pointer;
+  transition:background .1s;font-size:13px;line-height:1.55;
+  color:var(--text-muted);margin-bottom:4px;min-height:44px;
+}
+.bullet-item:hover,.bullet-item:active{background:var(--bg3);color:var(--text);}
+.bullet-dot{color:var(--indigo);flex-shrink:0;margin-top:4px;font-size:9px;}
+.bullet-text{flex:1;}
+
+/* education */
+.edu-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:10px;
+}
+.edu-degree{font-weight:600;font-size:14px;margin-bottom:4px;}
+.edu-school{font-family:var(--mono);font-size:12px;color:var(--indigo-h);margin-bottom:4px;}
+.edu-field{font-size:13px;color:var(--text-muted);margin-bottom:4px;}
+.edu-meta{font-size:12px;color:var(--text-dim);display:flex;gap:14px;}
+
+/* skills */
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.section-title{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);}
+#skills-section{margin-bottom:20px;}
+.skills-pills{display:flex;flex-wrap:wrap;gap:8px;}
+.skill-pill{
+  padding:8px 14px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:20px;font-family:var(--mono);font-size:12px;color:var(--text-muted);
+  cursor:pointer;transition:border-color .15s,color .15s,background .15s;white-space:nowrap;
+  min-height:40px;display:flex;align-items:center;
+}
+.skill-pill:hover,.skill-pill:active{border-color:var(--indigo);color:var(--text);background:rgba(99,102,241,.12);}
+.cert-row{
+  display:flex;align-items:flex-start;gap:10px;padding:12px 14px;
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius);margin-bottom:8px;
+}
+.cert-info{flex:1;min-width:0;}
+.cert-name{font-weight:600;font-size:13px;margin-bottom:3px;}
+.cert-org{font-family:var(--mono);font-size:11px;color:var(--indigo-h);margin-bottom:2px;}
+.cert-date{font-size:11px;color:var(--text-dim);}
+
+/* summary */
+.summary-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;}
+.summary-actions{margin-bottom:12px;}
+.summary-text{font-size:13px;line-height:1.75;color:var(--text-muted);}
+
+/* buttons */
+.btn-copy{
+  padding:6px 12px;background:none;border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text-dim);font-family:var(--mono);
+  font-size:11px;cursor:pointer;flex-shrink:0;min-height:40px;
+  transition:border-color .15s,color .15s;
+}
+.btn-copy:hover,.btn-copy:active{border-color:var(--green);color:var(--green);}
+.btn-copy.copied{border-color:var(--green);color:var(--green);}
+.btn-copy-all{
+  padding:8px 14px;background:none;border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text-dim);font-family:var(--mono);
+  font-size:12px;cursor:pointer;min-height:44px;
+  transition:border-color .15s,color .15s;
+}
+.btn-copy-all:hover,.btn-copy-all:active{border-color:var(--green);color:var(--green);}
+.btn-copy-all.copied{border-color:var(--green);color:var(--green);}
+.btn-sm{
+  padding:8px 14px;background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text-muted);font-family:var(--mono);
+  font-size:11px;cursor:pointer;white-space:nowrap;min-height:44px;
+  transition:border-color .15s,color .15s;
+}
+.btn-sm:hover,.btn-sm:active{border-color:var(--indigo);color:var(--text);}
+.btn-sm.active{border-color:var(--indigo);color:var(--indigo-h);}
+.btn-primary{
+  background:var(--indigo);border:none;border-radius:var(--radius);color:#fff;
+  font-family:var(--mono);font-size:14px;font-weight:600;
+  padding:12px 20px;cursor:pointer;min-height:48px;transition:background .15s;
+}
+.btn-primary:hover,.btn-primary:active{background:var(--indigo-h);}
+.btn-danger{
+  background:none;border:1px solid var(--border);border-radius:var(--radius);
+  color:var(--text-dim);font-family:var(--mono);font-size:11px;
+  padding:6px 12px;cursor:pointer;min-height:40px;transition:border-color .15s,color .15s;
+}
+.btn-danger:hover,.btn-danger:active{border-color:var(--red);color:var(--red);}
+.btn-add{
+  width:100%;padding:12px;background:none;border:1px dashed var(--border);
+  border-radius:var(--radius);color:var(--text-dim);font-family:var(--mono);
+  font-size:13px;cursor:pointer;margin-bottom:12px;min-height:48px;
+  transition:border-color .15s,color .15s;
+}
+.btn-add:hover,.btn-add:active{border-color:var(--indigo);color:var(--indigo-h);}
+.btn-back{
+  background:none;border:1px solid var(--border);border-radius:var(--radius);
+  color:var(--text-muted);font-family:var(--mono);font-size:13px;
+  padding:8px 14px;cursor:pointer;min-height:44px;
+  transition:border-color .15s,color .15s;
+}
+.btn-back:hover,.btn-back:active{border-color:var(--indigo);color:var(--text);}
+
+/* editor header */
+.editor-header{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;
+  background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.editor-title{
+  flex:1;font-family:var(--mono);font-weight:600;font-size:12px;
+  color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;
+}
+.editor-content{flex:1;overflow-y:auto;padding:14px;}
+
+/* form */
+.form-group{margin-bottom:12px;}
+.form-label{
+  display:block;font-family:var(--mono);font-size:10px;
+  text-transform:uppercase;letter-spacing:.05em;color:var(--text-dim);margin-bottom:5px;
+}
+.form-input,.form-textarea{
+  width:100%;padding:10px 14px;background:var(--bg3);
+  border:1px solid var(--border);border-radius:var(--radius);
+  color:var(--text);font-family:var(--body);font-size:14px;
+  outline:none;transition:border-color .15s;resize:vertical;min-height:48px;
+}
+.form-input:focus,.form-textarea:focus{border-color:var(--indigo);}
+.form-textarea{min-height:100px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.editor-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:14px;margin-bottom:12px;
+}
+.editor-card-hdr{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;
+}
+.editor-card-title{font-family:var(--mono);font-size:11px;color:var(--text-muted);font-weight:600;}
+
+/* toast */
+#toast-container{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  z-index:9999;display:flex;flex-direction:column;gap:8px;
+  pointer-events:none;width:90%;max-width:360px;
+}
+.toast{
+  padding:12px 18px;border-radius:var(--radius);font-family:var(--mono);
+  font-size:13px;text-align:center;opacity:0;
+  transform:translateY(10px);
+  transition:opacity .25s,transform .25s;
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.success{background:var(--green-d);color:#fff;}
+.toast.error{background:var(--red);color:#fff;}
+.toast.info{background:var(--indigo-d);color:#fff;}
+
+/* copied flash */
+@keyframes flash-green{0%{outline-color:var(--green)}100%{outline-color:transparent}}
+.copied-flash{animation:flash-green .6s ease-out;outline:2px solid var(--green);border-radius:6px;}
+</style>
+</head>
+<body>
+<div id="install-banner">
+  <span>Install App Filler to your home screen</span>
+  <button class="btn-install" id="btn-install-app">Install</button>
+  <button class="btn-dismiss" id="btn-dismiss-banner" aria-label="Dismiss">✕</button>
+</div>
+
+<div id="app">
+  <!-- HEADER -->
+  <header class="header">
+    <span class="logo">⬡ App Filler</span>
+    <button class="btn-edit" id="btn-edit" title="Edit resume">✎</button>
+  </header>
+
+  <!-- MAIN VIEW -->
+  <div id="view-main">
+    <nav class="tab-bar" id="main-tabs">
+      <button class="tab active" data-tab="contact">Contact</button>
+      <button class="tab" data-tab="experience">Experience</button>
+      <button class="tab" data-tab="education">Education</button>
+      <button class="tab" data-tab="skills">Skills</button>
+      <button class="tab" data-tab="summary">Summary</button>
+    </nav>
+
+    <div class="tab-content" id="tab-contact"><div id="contact-list"></div></div>
+    <div class="tab-content hidden" id="tab-experience">
+      <div class="toolbar">
+        <input type="search" id="search-exp" class="search-input" placeholder="Search positions…">
+        <button class="btn-sm" id="btn-expand-all">Expand All</button>
+      </div>
+      <div id="experience-list"></div>
+    </div>
+    <div class="tab-content hidden" id="tab-education"><div id="education-list"></div></div>
+    <div class="tab-content hidden" id="tab-skills">
+      <div id="skills-section">
+        <div class="section-hdr">
+          <span class="section-title">Skills</span>
+          <button class="btn-copy-all" id="btn-copy-skills">Copy All</button>
+        </div>
+        <div id="skills-pills" class="skills-pills"></div>
+      </div>
+      <div id="certs-section">
+        <div class="section-hdr" style="margin-top:20px">
+          <span class="section-title">Certifications</span>
+        </div>
+        <div id="certs-list"></div>
+      </div>
+    </div>
+    <div class="tab-content hidden" id="tab-summary">
+      <div class="summary-card">
+        <div class="summary-actions">
+          <button class="btn-copy-all" id="btn-copy-summary">Copy Summary</button>
+        </div>
+        <p id="summary-text" class="summary-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDITOR VIEW -->
+  <div id="view-editor" class="hidden">
+    <div class="editor-header">
+      <button class="btn-back" id="btn-back">← Back</button>
+      <span class="editor-title">Edit Resume</span>
+      <button class="btn-primary" id="btn-save" style="font-size:13px;padding:8px 16px;min-height:44px;">Save</button>
+    </div>
+    <nav class="tab-bar" id="editor-tabs">
+      <button class="tab active" data-etab="contact">Contact</button>
+      <button class="tab" data-etab="experience">Experience</button>
+      <button class="tab" data-etab="education">Education</button>
+      <button class="tab" data-etab="skills">Skills</button>
+      <button class="tab" data-etab="summary">Summary</button>
+    </nav>
+    <div class="editor-content" id="etab-contact"><div id="editor-contact"></div></div>
+    <div class="editor-content hidden" id="etab-experience">
+      <button class="btn-add" id="btn-add-exp">+ Add Position</button>
+      <div id="editor-experience"></div>
+    </div>
+    <div class="editor-content hidden" id="etab-education">
+      <button class="btn-add" id="btn-add-edu">+ Add Education</button>
+      <div id="editor-education"></div>
+    </div>
+    <div class="editor-content hidden" id="etab-skills"><div id="editor-skills"></div></div>
+    <div class="editor-content hidden" id="etab-summary"><div id="editor-summary"></div></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script>
+'use strict';
+
+// ── Default resume data ───────────────────────────────────
+const DEFAULT_RESUME = {
+  contact:{
+    name:"Bryson Sherman",firstName:"Bryson",lastName:"Sherman",
+    email:"shermanbrysonk@gmail.com",phone:"(540)424-7103",
+    location:"Maricopa, AZ",city:"Maricopa",state:"AZ",zip:"",
+    country:"United States",linkedin:""
+  },
+  summary:"PMP-certified leader with over a decade of experience in military, aviation, and IT project management. Holds an MBA in IT Management and proven expertise in leading cross-functional teams, managing complex operations, and delivering results in high-stakes environments. Skilled in strategic planning, resource allocation, and process improvement to enhance operational efficiency. Adept at implementing customer-focused strategies and driving engagement through innovative, results-driven initiatives. Committed to achieving organizational objectives through disciplined project execution and effective leadership.",
+  experience:[
+    {id:"exp1",title:"Project Lead Coordinator",company:"ePlus",location:"Chandler, AZ",startDate:"09/2024",endDate:"Present",bullets:[
+      "Oversees planning and performance tracking for 190+ simultaneous professional service projects valued at over $6.3M, ensuring schedule and financial alignment across multi-month lifecycles.",
+      "Coordinates development and weekly reporting of project status using Microsoft Excel and Netsuite OpenAir, providing visibility into resource usage, schedule variances, and deliverables.",
+      "Applies advanced reporting techniques using Excel and MS Access to streamline data management and enable rapid identification of financial discrepancies.",
+      "Collaborates with program managers, engineers, subcontractors, and cross-functional stakeholders to ensure horizontal and vertical schedule integration and timely task execution.",
+      "Automates time capture and billing workflows aligned to contract baselines enhancing cost control and forecasting accuracy."
+    ]},
+    {id:"exp2",title:"Web Development Project Manager",company:"Sandhills Global",location:"Scottsdale, AZ",startDate:"04/2023",endDate:"04/2024",bullets:[
+      "Directed agile planning and scheduling across three globally distributed departments; facilitated daily scrums and bi-weekly sprint planning meetings to maintain backlog cadence and schedule integrity.",
+      "Liaised with international and domestic business units to align project timelines and deliverables.",
+      "Integrated multiple system outputs into comprehensive visual reports to inform leadership of key schedule metrics and development pacing.",
+      "Conducted QA reviews and post-rollout evaluations to validate schedule adherence and identify slippage or performance bottlenecks."
+    ]},
+    {id:"exp3",title:"Material Specialist",company:"Southwest Airlines",location:"Phoenix, AZ",startDate:"10/2021",endDate:"04/2023",bullets:[
+      "Managed logistics scheduling and part shipments for Phoenix Sky Harbor aircraft maintenance hub, supporting 24/7 operational readiness and turnaround timelines.",
+      "Leveraged Tableau dashboards to track aircraft maintenance cycles and predict parts demand\u2014strengthening schedule compliance and readiness planning."
+    ]},
+    {id:"exp4",title:"Full Time Student",company:"Western Governors University",location:"",startDate:"09/2019",endDate:"01/2023",bullets:[
+      "Took time after military service to pursue an undergraduate degree."
+    ]},
+    {id:"exp5",title:"Avionics Supervisor",company:"United States Navy",location:"Whidbey Island, WA",startDate:"10/2012",endDate:"08/2019",bullets:[
+      "Led flightline maintenance scheduling for a 5-aircraft EA-18G squadron, overseeing daily task execution, shift coordination, and support equipment availability.",
+      "Served as Quality Assurance Representative for scheduled maintenance operations, driving a 98% mission readiness rate over a three-year period.",
+      "Digitized technical reporting and implemented Lean Six Sigma process improvements to reduce scheduling conflicts and eliminate data redundancy.",
+      "Supported schedule-driven inspections and compliance programs across 12 departments, ensuring audit readiness and conformance to naval aviation policy."
+    ]}
+  ],
+  education:[
+    {id:"edu1",school:"Western Governors University",degree:"Masters of Business Administration",field:"IT Management",location:"Millcreek, UT",graduationDate:""},
+    {id:"edu2",school:"Western Governors University",degree:"Bachelor of Science",field:"Business Administration - Information Technology Management",location:"Millcreek, UT",graduationDate:""}
+  ],
+  skills:["Microsoft Excel","MS Access","Netsuite OpenAir","Tableau","Agile / Scrum","Lean Six Sigma","Strategic Planning","Resource Allocation","Process Improvement","Cross-Functional Team Leadership","Stakeholder Management","Schedule Integration","Cost Control & Forecasting","QA Reviews","Risk Management","Python","SQL"],
+  certifications:[
+    {id:"cert1",name:"Project Management Professional (PMP)",org:"Project Management Institute",date:"08/2025"},
+    {id:"cert2",name:"Certified Scrum Master (CSM)",org:"Scrum Alliance",date:"07/2022"}
+  ]
+};
+
+// ── IndexedDB ─────────────────────────────────────────────
+const DB_NAME='appfiller', DB_VER=1, STORE='resume';
+let db=null;
+
+function openDB(){
+  return new Promise((res,rej)=>{
+    const req=indexedDB.open(DB_NAME,DB_VER);
+    req.onupgradeneeded=e=>{
+      const d=e.target.result;
+      if(!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE);
+    };
+    req.onsuccess=e=>{db=e.target.result;res(db);};
+    req.onerror=e=>rej(e);
+  });
+}
+
+function dbGet(key){
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(STORE,'readonly');
+    const req=tx.objectStore(STORE).get(key);
+    req.onsuccess=e=>res(e.target.result);
+    req.onerror=e=>rej(e);
+  });
+}
+
+function dbPut(key,val){
+  return new Promise((res,rej)=>{
+    const tx=db.transaction(STORE,'readwrite');
+    const req=tx.objectStore(STORE).put(val,key);
+    req.onsuccess=()=>res();
+    req.onerror=e=>rej(e);
+  });
+}
+
+async function loadResume(){
+  const saved=await dbGet('data');
+  return saved ? saved : JSON.parse(JSON.stringify(DEFAULT_RESUME));
+}
+
+async function saveResumeDB(data){
+  await dbPut('data',data);
+}
+
+// ── State ─────────────────────────────────────────────────
+let resume=null;
+let allExpanded=false;
+
+// ── Toast ─────────────────────────────────────────────────
+function showToast(msg,type='info',ms=3000){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');
+  t.className='toast '+type;
+  t.textContent=msg;
+  c.appendChild(t);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('show')));
+  setTimeout(()=>{
+    t.classList.remove('show');
+    setTimeout(()=>t.remove(),300);
+  },ms);
+}
+
+// ── Copy helper ───────────────────────────────────────────
+function copyText(text,btn){
+  navigator.clipboard.writeText(text).then(()=>{
+    if(btn){
+      const orig=btn.textContent;
+      btn.textContent='✓ Copied';
+      btn.classList.add('copied');
+      setTimeout(()=>{btn.textContent=orig;btn.classList.remove('copied');},1400);
+    }
+    showToast('Copied!','success',1200);
+  }).catch(()=>showToast('Copy failed','error'));
+}
+
+function makeCopyBtn(text,label='Copy'){
+  const btn=document.createElement('button');
+  btn.className='btn-copy';
+  btn.textContent=label;
+  btn.addEventListener('click',e=>{e.stopPropagation();copyText(text,btn);});
+  return btn;
+}
+
+// ── Tab switching ─────────────────────────────────────────
+function initMainTabs(){
+  document.querySelectorAll('#main-tabs .tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      document.querySelectorAll('#main-tabs .tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      const id=tab.dataset.tab;
+      document.querySelectorAll('#view-main .tab-content').forEach(el=>{
+        el.classList.toggle('hidden',el.id!=='tab-'+id);
+      });
+    });
+  });
+}
+
+function initEditorTabs(){
+  document.querySelectorAll('#editor-tabs .tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      collectAll();
+      document.querySelectorAll('#editor-tabs .tab').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      const id=tab.dataset.etab;
+      document.querySelectorAll('#view-editor .editor-content').forEach(el=>{
+        el.classList.toggle('hidden',el.id!=='etab-'+id);
+      });
+    });
+  });
+}
+
+// ── Render: Contact ───────────────────────────────────────
+function renderContact(){
+  const c=resume.contact;
+  const fields=[
+    ['Name',c.name],['First',c.firstName],['Last',c.lastName],
+    ['Email',c.email],['Phone',c.phone],['Location',c.location],
+    ['City',c.city],['State',c.state],['LinkedIn',c.linkedin]
+  ];
+  const el=document.getElementById('contact-list');
+  el.innerHTML='';
+  fields.forEach(([label,value])=>{
+    const row=document.createElement('div');
+    row.className='contact-row';
+    const lbl=document.createElement('span');
+    lbl.className='contact-label';
+    lbl.textContent=label;
+    const val=document.createElement('span');
+    val.className=value?'contact-value':'contact-value empty';
+    val.textContent=value||'—';
+    row.appendChild(lbl);
+    row.appendChild(val);
+    if(value) row.appendChild(makeCopyBtn(value));
+    el.appendChild(row);
+  });
+}
+
+// ── Render: Experience ────────────────────────────────────
+function renderExperience(filter=''){
+  const el=document.getElementById('experience-list');
+  el.innerHTML='';
+  const q=filter.toLowerCase();
+  resume.experience.forEach(exp=>{
+    if(q&&!exp.title.toLowerCase().includes(q)&&!exp.company.toLowerCase().includes(q)) return;
+    const card=document.createElement('div');
+    card.className='exp-card'+(allExpanded?' open':'');
+    card.dataset.id=exp.id;
+    const hdr=document.createElement('div');
+    hdr.className='exp-header';
+    hdr.innerHTML=`<span class="exp-chevron">&#9658;</span>
+      <div class="exp-meta">
+        <div class="exp-title">${exp.title}</div>
+        <div class="exp-company">${exp.company}${exp.location?' · '+exp.location:''}</div>
+        <div class="exp-dates">${exp.startDate} – ${exp.endDate}</div>
+      </div>`;
+    hdr.addEventListener('click',()=>card.classList.toggle('open'));
+    const body=document.createElement('div');
+    body.className='exp-body';
+    const bHdr=document.createElement('div');
+    bHdr.className='bullets-hdr';
+    const copyAllBtn=document.createElement('button');
+    copyAllBtn.className='btn-copy-all';
+    copyAllBtn.textContent='Copy All Bullets';
+    copyAllBtn.addEventListener('click',()=>{
+      copyText(exp.bullets.map(b=>'• '+b).join('\n'),copyAllBtn);
+    });
+    bHdr.appendChild(copyAllBtn);
+    body.appendChild(bHdr);
+    exp.bullets.forEach(bullet=>{
+      const item=document.createElement('div');
+      item.className='bullet-item';
+      item.innerHTML=`<span class="bullet-dot">&#9679;</span><span class="bullet-text">${bullet}</span>`;
+      item.addEventListener('click',()=>{
+        item.classList.add('copied-flash');
+        copyText(bullet);
+        setTimeout(()=>item.classList.remove('copied-flash'),700);
+      });
+      body.appendChild(item);
+    });
+    card.appendChild(hdr);
+    card.appendChild(body);
+    el.appendChild(card);
+  });
+}
+
+// ── Render: Education ─────────────────────────────────────
+function renderEducation(){
+  const el=document.getElementById('education-list');
+  el.innerHTML='';
+  resume.education.forEach(edu=>{
+    const card=document.createElement('div');
+    card.className='edu-card';
+    card.innerHTML=`
+      <div class="edu-degree">${edu.degree}</div>
+      <div class="edu-school">${edu.school}</div>
+      ${edu.field?`<div class="edu-field">${edu.field}</div>`:''}
+      <div class="edu-meta">
+        ${edu.location?`<span>${edu.location}</span>`:''}
+        ${edu.graduationDate?`<span>Grad: ${edu.graduationDate}</span>`:''}
+      </div>`;
+    const btn=makeCopyBtn(`${edu.degree}${edu.field?', '+edu.field:''} — ${edu.school}`);
+    btn.style.marginTop='10px';
+    card.appendChild(btn);
+    el.appendChild(card);
+  });
+}
+
+// ── Render: Skills ────────────────────────────────────────
+function renderSkills(){
+  const pillsEl=document.getElementById('skills-pills');
+  pillsEl.innerHTML='';
+  resume.skills.forEach(skill=>{
+    const pill=document.createElement('span');
+    pill.className='skill-pill';
+    pill.textContent=skill;
+    pill.title='Tap to copy';
+    pill.addEventListener('click',()=>{
+      pill.classList.add('copied');
+      copyText(skill);
+      setTimeout(()=>pill.classList.remove('copied'),1400);
+    });
+    pillsEl.appendChild(pill);
+  });
+  const copySkillsBtn=document.getElementById('btn-copy-skills');
+  copySkillsBtn.onclick=function(){copyText(resume.skills.join(', '),this);};
+  const certsEl=document.getElementById('certs-list');
+  certsEl.innerHTML='';
+  resume.certifications.forEach(cert=>{
+    const row=document.createElement('div');
+    row.className='cert-row';
+    row.innerHTML=`<div class="cert-info">
+      <div class="cert-name">${cert.name}</div>
+      <div class="cert-org">${cert.org}</div>
+      <div class="cert-date">${cert.date}</div>
+    </div>`;
+    row.appendChild(makeCopyBtn(cert.name));
+    certsEl.appendChild(row);
+  });
+}
+
+// ── Render: Summary ───────────────────────────────────────
+function renderSummary(){
+  document.getElementById('summary-text').textContent=resume.summary;
+  document.getElementById('btn-copy-summary').onclick=function(){
+    copyText(resume.summary,this);
+  };
+}
+
+function renderAll(){
+  renderContact();
+  renderExperience(document.getElementById('search-exp').value||'');
+  renderEducation();
+  renderSkills();
+  renderSummary();
+}
+
+// ── Editor: Contact ───────────────────────────────────────
+function renderEditorContact(){
+  const el=document.getElementById('editor-contact');
+  const c=resume.contact;
+  const fields=[
+    ['name','Full Name',c.name],['firstName','First Name',c.firstName],
+    ['lastName','Last Name',c.lastName],['email','Email',c.email],
+    ['phone','Phone',c.phone],['location','Location (City, ST)',c.location],
+    ['city','City',c.city],['state','State',c.state],
+    ['zip','ZIP Code',c.zip],['linkedin','LinkedIn URL',c.linkedin]
+  ];
+  el.innerHTML='';
+  fields.forEach(([key,label,val])=>{
+    const grp=document.createElement('div');
+    grp.className='form-group';
+    grp.innerHTML=`<label class="form-label">${label}</label>
+      <input class="form-input" data-key="${key}" value="${(val||'').replace(/"/g,'&quot;')}">`;
+    el.appendChild(grp);
+  });
+}
+
+function collectEditorContact(){
+  document.querySelectorAll('#editor-contact .form-input').forEach(inp=>{
+    resume.contact[inp.dataset.key]=inp.value;
+  });
+}
+
+// ── Editor: Experience ────────────────────────────────────
+function renderEditorExperience(){
+  const el=document.getElementById('editor-experience');
+  el.innerHTML='';
+  resume.experience.forEach((exp,idx)=>{
+    const card=document.createElement('div');
+    card.className='editor-card';
+    card.dataset.expIdx=idx;
+    card.innerHTML=`
+      <div class="editor-card-hdr">
+        <span class="editor-card-title">Position ${idx+1}</span>
+        <button class="btn-danger" data-remove-exp="${idx}">Remove</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Job Title</label>
+          <input class="form-input" data-field="title" value="${(exp.title||'').replace(/"/g,'&quot;')}"></div>
+        <div class="form-group"><label class="form-label">Company</label>
+          <input class="form-input" data-field="company" value="${(exp.company||'').replace(/"/g,'&quot;')}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Start Date</label>
+          <input class="form-input" data-field="startDate" value="${exp.startDate||''}"></div>
+        <div class="form-group"><label class="form-label">End Date</label>
+          <input class="form-input" data-field="endDate" value="${exp.endDate||''}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Location</label>
+        <input class="form-input" data-field="location" value="${(exp.location||'').replace(/"/g,'&quot;')}"></div>
+      <div class="form-group"><label class="form-label">Bullets (one per line)</label>
+        <textarea class="form-textarea" data-field="bullets" rows="6">${(exp.bullets||[]).join('\n')}</textarea></div>`;
+    card.querySelector('[data-remove-exp]').addEventListener('click',()=>{
+      collectEditorExperience();
+      resume.experience.splice(idx,1);
+      renderEditorExperience();
+    });
+    el.appendChild(card);
+  });
+}
+
+function collectEditorExperience(){
+  document.querySelectorAll('#editor-experience .editor-card').forEach((card,idx)=>{
+    const exp=resume.experience[idx];
+    if(!exp) return;
+    card.querySelectorAll('[data-field]').forEach(inp=>{
+      if(inp.dataset.field==='bullets'){
+        exp.bullets=inp.value.split('\n').map(s=>s.trim()).filter(Boolean);
+      } else {
+        exp[inp.dataset.field]=inp.value;
+      }
+    });
+  });
+}
+
+// ── Editor: Education ─────────────────────────────────────
+function renderEditorEducation(){
+  const el=document.getElementById('editor-education');
+  el.innerHTML='';
+  resume.education.forEach((edu,idx)=>{
+    const card=document.createElement('div');
+    card.className='editor-card';
+    card.dataset.eduIdx=idx;
+    card.innerHTML=`
+      <div class="editor-card-hdr">
+        <span class="editor-card-title">Education ${idx+1}</span>
+        <button class="btn-danger" data-remove-edu="${idx}">Remove</button>
+      </div>
+      <div class="form-group"><label class="form-label">School</label>
+        <input class="form-input" data-field="school" value="${(edu.school||'').replace(/"/g,'&quot;')}"></div>
+      <div class="form-group"><label class="form-label">Degree</label>
+        <input class="form-input" data-field="degree" value="${(edu.degree||'').replace(/"/g,'&quot;')}"></div>
+      <div class="form-group"><label class="form-label">Field of Study</label>
+        <input class="form-input" data-field="field" value="${(edu.field||'').replace(/"/g,'&quot;')}"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Location</label>
+          <input class="form-input" data-field="location" value="${(edu.location||'').replace(/"/g,'&quot;')}"></div>
+        <div class="form-group"><label class="form-label">Graduation Date</label>
+          <input class="form-input" data-field="graduationDate" value="${edu.graduationDate||''}"></div>
+      </div>`;
+    card.querySelector('[data-remove-edu]').addEventListener('click',()=>{
+      collectEditorEducation();
+      resume.education.splice(idx,1);
+      renderEditorEducation();
+    });
+    el.appendChild(card);
+  });
+}
+
+function collectEditorEducation(){
+  document.querySelectorAll('#editor-education .editor-card').forEach((card,idx)=>{
+    const edu=resume.education[idx];
+    if(!edu) return;
+    card.querySelectorAll('[data-field]').forEach(inp=>{edu[inp.dataset.field]=inp.value;});
+  });
+}
+
+// ── Editor: Skills ────────────────────────────────────────
+function renderEditorSkills(){
+  const el=document.getElementById('editor-skills');
+  el.innerHTML=`
+    <div class="form-group">
+      <label class="form-label">Skills (one per line)</label>
+      <textarea id="editor-skills-ta" class="form-textarea" rows="10">${resume.skills.join('\n')}</textarea>
+    </div>
+    <div class="section-hdr" style="margin:16px 0 10px">
+      <span class="section-title">Certifications</span>
+      <button class="btn-sm" id="btn-add-cert">+ Add</button>
+    </div>
+    <div id="editor-certs-list"></div>`;
+  renderEditorCerts();
+  document.getElementById('btn-add-cert').addEventListener('click',()=>{
+    collectEditorSkills();
+    resume.certifications.push({id:'cert'+Date.now(),name:'',org:'',date:''});
+    renderEditorCerts();
+  });
+}
+
+function renderEditorCerts(){
+  const el=document.getElementById('editor-certs-list');
+  el.innerHTML='';
+  resume.certifications.forEach((cert,idx)=>{
+    const card=document.createElement('div');
+    card.className='editor-card';
+    card.dataset.certIdx=idx;
+    card.innerHTML=`
+      <div class="editor-card-hdr">
+        <span class="editor-card-title">Cert ${idx+1}</span>
+        <button class="btn-danger" data-remove-cert="${idx}">Remove</button>
+      </div>
+      <div class="form-group"><label class="form-label">Certification Name</label>
+        <input class="form-input" data-field="name" value="${(cert.name||'').replace(/"/g,'&quot;')}"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Issuing Org</label>
+          <input class="form-input" data-field="org" value="${(cert.org||'').replace(/"/g,'&quot;')}"></div>
+        <div class="form-group"><label class="form-label">Date</label>
+          <input class="form-input" data-field="date" value="${cert.date||''}"></div>
+      </div>`;
+    card.querySelector('[data-remove-cert]').addEventListener('click',()=>{
+      collectEditorSkills();
+      resume.certifications.splice(idx,1);
+      renderEditorCerts();
+    });
+    el.appendChild(card);
+  });
+}
+
+function collectEditorSkills(){
+  const ta=document.getElementById('editor-skills-ta');
+  if(ta) resume.skills=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);
+  document.querySelectorAll('#editor-certs-list .editor-card').forEach((card,idx)=>{
+    const cert=resume.certifications[idx];
+    if(!cert) return;
+    card.querySelectorAll('[data-field]').forEach(inp=>{cert[inp.dataset.field]=inp.value;});
+  });
+}
+
+// ── Editor: Summary ───────────────────────────────────────
+function renderEditorSummary(){
+  document.getElementById('editor-summary').innerHTML=`
+    <div class="form-group">
+      <label class="form-label">Professional Summary</label>
+      <textarea id="editor-summary-ta" class="form-textarea" rows="12">${resume.summary||''}</textarea>
+    </div>`;
+}
+
+function collectEditorSummary(){
+  const ta=document.getElementById('editor-summary-ta');
+  if(ta) resume.summary=ta.value;
+}
+
+function collectAll(){
+  collectEditorContact();
+  collectEditorExperience();
+  collectEditorEducation();
+  collectEditorSkills();
+  collectEditorSummary();
+}
+
+// ── Show editor ───────────────────────────────────────────
+function openEditor(){
+  renderEditorContact();
+  renderEditorExperience();
+  renderEditorEducation();
+  renderEditorSkills();
+  renderEditorSummary();
+  document.getElementById('view-main').classList.add('hidden');
+  document.getElementById('view-editor').classList.remove('hidden');
+  // reset editor tabs to contact
+  document.querySelectorAll('#editor-tabs .tab').forEach((t,i)=>t.classList.toggle('active',i===0));
+  document.querySelectorAll('#view-editor .editor-content').forEach((el,i)=>el.classList.toggle('hidden',i!==0));
+}
+
+// ── Install prompt ────────────────────────────────────────
+let deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  document.getElementById('install-banner').classList.add('visible');
+});
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('install-banner').classList.remove('visible');
+  deferredInstallPrompt=null;
+});
+
+// ── Init ──────────────────────────────────────────────────
+async function init(){
+  await openDB();
+  resume=await loadResume();
+  renderAll();
+  initMainTabs();
+  initEditorTabs();
+
+  // Edit button
+  document.getElementById('btn-edit').addEventListener('click',openEditor);
+
+  // Back button
+  document.getElementById('btn-back').addEventListener('click',()=>{
+    collectAll();
+    document.getElementById('view-editor').classList.add('hidden');
+    document.getElementById('view-main').classList.remove('hidden');
+    renderAll();
+  });
+
+  // Save button
+  document.getElementById('btn-save').addEventListener('click',async()=>{
+    collectAll();
+    await saveResumeDB(resume);
+    document.getElementById('view-editor').classList.add('hidden');
+    document.getElementById('view-main').classList.remove('hidden');
+    renderAll();
+    showToast('Resume saved ✓','success');
+  });
+
+  // Add experience
+  document.getElementById('btn-add-exp').addEventListener('click',()=>{
+    collectEditorExperience();
+    resume.experience.unshift({id:'exp'+Date.now(),title:'',company:'',location:'',startDate:'',endDate:'',bullets:[]});
+    renderEditorExperience();
+  });
+
+  // Add education
+  document.getElementById('btn-add-edu').addEventListener('click',()=>{
+    collectEditorEducation();
+    resume.education.unshift({id:'edu'+Date.now(),school:'',degree:'',field:'',location:'',graduationDate:''});
+    renderEditorEducation();
+  });
+
+  // Search experience
+  document.getElementById('search-exp').addEventListener('input',e=>{
+    renderExperience(e.target.value);
+  });
+
+  // Expand/Collapse all
+  document.getElementById('btn-expand-all').addEventListener('click',function(){
+    allExpanded=!allExpanded;
+    this.textContent=allExpanded?'Collapse All':'Expand All';
+    this.classList.toggle('active',allExpanded);
+    document.querySelectorAll('.exp-card').forEach(c=>c.classList.toggle('open',allExpanded));
+  });
+
+  // Install banner
+  document.getElementById('btn-install-app').addEventListener('click',async()=>{
+    if(!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const {outcome}=await deferredInstallPrompt.userChoice;
+    if(outcome==='accepted') document.getElementById('install-banner').classList.remove('visible');
+    deferredInstallPrompt=null;
+  });
+  document.getElementById('btn-dismiss-banner').addEventListener('click',()=>{
+    document.getElementById('install-banner').classList.remove('visible');
+  });
+
+  // Service worker
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  }
+}
+
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
